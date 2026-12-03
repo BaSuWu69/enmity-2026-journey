@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnmityXD 2026 Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a hype recap told like a game's chapter-select, warm and loud but readable
+   IDEA: the year as a Wuthering Waves "resonance" journey: one glowing line you travel down, month by month
+   PICTURE: a cursor-revealed hero name, a self-drawing subscriber curve, an orb that splits to birth channel two
+   COLOUR and TYPE: abyss teal-black ground, aqua resonance, coral live-red, lilac for ENMU CHAN; Chakra Petch + Manrope
+   LAYOUT: full-bleed bands, sticky month numerals, a 401-tile wall of every upload, future spotlight at the end */
+:root{color-scheme:dark;--bg:#05141a;--bg2:#0a1f27;--ink:#e9f7f5;--dim:#8fb3b0;--aq:#39e1cf;--co:#ff5a64;--li:#a993ff;--line:#17363f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Chakra Petch",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,5vw,52px)}
+a{color:inherit}
+.band{padding:clamp(48px,7vw,110px) max(5vw,16px);position:relative}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--dim);max-width:62ch;font-size:17px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+#fx{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--aq),var(--li),var(--co));z-index:50}
+.cur,.ring{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;display:none}
+.cur{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--aq);box-shadow:0 0 14px var(--aq)}
+.ring{width:40px;height:40px;margin:-20px 0 0 -20px;border:1.5px solid rgba(57,225,207,.6);transition:width .25s,height .25s,margin .25s,border-color .25s,background .25s}
+.ring.big{width:74px;height:74px;margin:-37px 0 0 -37px;border-color:var(--co);background:rgba(255,90,100,.08)}
+@media (pointer:fine){body.fc,body.fc a,body.fc button{cursor:none}.cur,.ring{display:block}}
+nav.chap{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:6px}
+nav.chap a{width:10px;height:10px;border-radius:50%;background:var(--line);display:block;transition:.3s}
+nav.chap a.on{background:var(--aq);box-shadow:0 0 10px var(--aq);transform:scale(1.4)}
+@media(max-width:700px){nav.chap{display:none}}
+</style>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="bar"></div><div class="cur" id="cur"></div><div class="ring" id="ring"></div>
+<nav class="chap" id="dots" aria-label="Chapters"></nav>
+<main>
+
+<style>
+.hero{min-height:100svh;display:grid;place-items:center;text-align:center;overflow:hidden;padding-top:40px}
+.stage{position:relative;width:min(1240px,100%)}
+.lay{display:flex;flex-direction:column;align-items:center;gap:14px}.lay>*{flex:none}
+.name{font-family:"Chakra Petch";font-weight:700;font-size:clamp(64px,15vw,210px);letter-spacing:-.02em;line-height:.9}
+.base .name{color:transparent;-webkit-text-stroke:1.5px rgba(57,225,207,.45)}
+.top{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,40%),#000 60%,transparent 100%);mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,40%),#000 60%,transparent 100%)}
+.top .name{background:linear-gradient(100deg,var(--aq),#fff 45%,var(--li) 70%,var(--co));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(57,225,207,.5))}
+.yr{font-family:"Chakra Petch";font-size:clamp(14px,3vw,30px);color:var(--dim);letter-spacing:.06em;white-space:nowrap}
+.top .yr{color:var(--co)}
+.av{width:88px;height:88px;border-radius:50%;border:2px solid var(--aq);box-shadow:0 0 0 6px rgba(57,225,207,.12),0 0 40px rgba(57,225,207,.35);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(57,225,207,.05),0 0 60px rgba(57,225,207,.5)}}
+.secret{font-size:17px;color:var(--dim);max-width:44ch}
+.top .secret{color:#fff}
+.hint{margin-top:34px;font-size:14px;color:var(--dim)}
+.ch{display:inline-block;opacity:0;transform:translateY(.5em) rotate(6deg);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.scrollcue{width:24px;height:40px;border:2px solid var(--dim);border-radius:14px;margin:18px auto 0;position:relative}
+.scrollcue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--aq);animation:cue 1.6s infinite}
+@keyframes cue{to{transform:translateY(14px);opacity:0}}
+</style>
+<section class="hero band" id="start">
+  <div class="stage" id="stage">
+    <div class="lay base">
+      <img class="av" id="av1" alt="EnmityXD channel avatar">
+      <div class="yr">@Enmity07 · Wuthering Waves in Hindi</div>
+      <div class="name" id="nm">ENMITYxD</div>
+      <div class="yr">THE 2026 JOURNEY</div>
+      <p class="secret">Move your cursor over the name to resonate.</p>
+    </div>
+    <div class="lay top" aria-hidden="true">
+      <div style="width:88px;height:88px"></div>
+      <div class="yr">Under 3K to 9,490 · one wild year</div>
+      <div class="name">ENMITYxD</div>
+      <div class="yr">LAHAI-ROI → v4.0 · + A SECOND CHANNEL</div>
+      <p class="secret">301 uploads. 757 hours live on the main channel. A new channel born in June. Scroll.</p>
+    </div>
+  </div>
+  <div><div class="hint">Scroll to start the journey</div><div class="scrollcue"></div></div>
+</section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:40px;background:var(--line);border:1px solid var(--line)}
+.num{background:var(--bg);padding:26px 22px}
+.num b{display:block;font-family:"Chakra Petch";font-size:clamp(34px,4.6vw,54px);line-height:1;color:var(--aq)}
+.num:nth-child(3n+2) b{color:var(--co)}.num:nth-child(4n) b{color:var(--li)}
+.num span{color:var(--dim);font-size:14px}
+@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="numbers"><div class="wrap">
+  <h2 class="rv">2026 in numbers</h2>
+  <p class="lede rv">Everything EnmityXD uploaded or streamed on @Enmity07 between 1 January and 4 December 2026, counted video by video.</p>
+  <div class="nums">
+    <div class="num rv"><b data-n="301">0</b><span>uploads this year</span></div>
+    <div class="num rv"><b data-n="189">0</b><span>live streams</span></div>
+    <div class="num rv"><b data-n="757">0</b><span>hours live</span></div>
+    <div class="num rv"><b data-n="9490">0</b><span>subscribers today</span></div>
+    <div class="num rv"><b data-n="61">0</b><span>guide and news videos</span></div>
+    <div class="num rv"><b data-n="51">0</b><span>Shorts</span></div>
+    <div class="num rv"><b data-n="382457">0</b><span>views on 2026 uploads</span></div>
+    <div class="num rv"><b data-n="100">0</b><span>uploads on the new channel</span></div>
+  </div>
+</div></section>
+
+<style>
+.fig{position:relative;height:clamp(320px,46vw,480px);margin-top:30px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:14px;color:var(--dim)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.callout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.callout div{border-top:2px solid var(--aq);padding-top:12px}
+.callout b{font-family:"Chakra Petch";font-size:28px;display:block}
+@media(max-width:700px){.callout{grid-template-columns:1fr}}
+</style>
+<section class="band" id="growth" style="background:var(--bg2)"><div class="wrap">
+  <h2 class="rv">Subscribers more than doubled in the last 80 days</h2>
+  <p class="lede rv">Every milestone below comes from EnmityXD's own stream titles: the 3K special in April, then 4K, 5K and 8K landing within seven weeks of each other once Hsin season hit.</p>
+  <div class="fig rv"><svg id="sub" role="img" aria-label="Subscriber milestones from April to December 2026 with projected paths for 2027"></svg></div>
+  <div class="legend"><span><i style="background:var(--aq)"></i>Actual milestones</span><span><i style="background:var(--co)"></i>Projection at current pace</span><span><i style="background:var(--li)"></i>Steady pace</span><span><i style="background:var(--dim)"></i>Slow pace</span></div>
+  <div class="callout">
+    <div class="rv"><b>+216%</b>from 3K on 19 April to 9.49K on 4 December</div>
+    <div class="rv"><b>~53 / day</b>new subscribers between 8K (6 Nov) and today</div>
+    <div class="rv"><b>3K → 4K</b>took 149 days. 5K → 8K took 32.</div>
+  </div>
+</div></section>
+
+<style>
+.jr{position:relative}
+.spine{position:absolute;left:clamp(18px,4vw,60px);top:0;bottom:0;width:2px;background:var(--line)}
+.spine i{position:absolute;left:0;top:0;width:100%;height:var(--p,0%);background:linear-gradient(var(--aq),var(--li),var(--co))}
+.spine b{position:absolute;left:50%;top:var(--p,0%);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(57,225,207,.25),0 0 24px var(--aq)}
+.mo{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:clamp(18px,4vw,56px);padding:clamp(40px,6vw,80px) 0 clamp(40px,6vw,80px) clamp(44px,8vw,120px);border-bottom:1px solid var(--line)}
+.mn{position:sticky;top:90px;align-self:start}
+.mn .big{font-family:"Chakra Petch";font-weight:700;font-size:clamp(56px,8vw,104px);line-height:.85;color:transparent;-webkit-text-stroke:1.5px var(--aq)}
+.mo.in .mn .big{color:var(--aq);text-shadow:0 0 30px rgba(57,225,207,.4);transition:color 1s .2s}
+.mn .lbl{font-family:"Chakra Petch";font-size:18px;margin-top:8px}
+.patch{display:inline-block;margin-top:10px;padding:4px 10px;border:1px solid var(--aq);border-radius:20px;font-size:13px;color:var(--aq)}
+.mo h3{font-size:clamp(24px,3vw,34px);margin-bottom:12px}
+.mo p{max-width:64ch;color:#cfe5e2}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.stats span{font-size:13px;padding:5px 10px;background:rgba(57,225,207,.08);border-radius:6px;white-space:nowrap}
+.stats span b{color:var(--aq)}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.card{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:rgba(10,31,39,.7);transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:var(--aq)}
+.th{flex:none;width:96px;height:54px;border-radius:6px;background-size:cover;background-position:center;display:grid;place-items:center;font-family:"Chakra Petch";font-size:12px;position:relative;overflow:hidden}
+.th.s{background:linear-gradient(135deg,#ff5a64,#7a1d3a)}.th.l{background:linear-gradient(135deg,#0f6b63,#06292b)}.th.v{background:linear-gradient(135deg,#2c4f9e,#0f1d40)}
+.th.b{background:linear-gradient(135deg,#a993ff,#3a2a7a)}
+.card .t{font-size:13.5px;line-height:1.35;font-weight:700}
+.card .m{font-size:12.5px;color:var(--dim);white-space:nowrap}
+.mile{margin-top:16px;padding:14px 16px;border-left:3px solid var(--co);background:rgba(255,90,100,.08);font-weight:700}
+@media(max-width:700px){.mo{grid-template-columns:1fr}.mn{position:static}}
+</style>
+<section class="band" id="journey" style="padding-inline:max(3vw,10px)"><div class="wrap">
+  <h2 class="rv">The journey, month by month</h2>
+  <p class="lede rv">Twelve chapters. Patches, pulls, marathons, milestones and the moment a second channel was born.</p>
+  <div class="jr" id="jr"><div class="spine" id="spine"><i></i><b></b></div><div id="months"></div></div>
+</div></section>
+
+<style>
+.birth{background:radial-gradient(ellipse at 50% 30%,#1a1240,var(--bg) 70%);overflow:hidden}
+.cell{position:relative;height:300px;margin:30px auto;max-width:640px}
+.orb{position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;display:grid;place-items:center;transition:transform 1.6s cubic-bezier(.6,0,.2,1)}
+.orb img{width:110px;height:110px;border-radius:50%}
+.o1{background:radial-gradient(circle,rgba(57,225,207,.5),transparent 70%)}
+.o2{background:radial-gradient(circle,rgba(169,147,255,.6),transparent 70%);transform:scale(.3);opacity:0;transition:transform 1.6s cubic-bezier(.6,0,.2,1),opacity .8s}
+.birth.go .o1{transform:translateX(-130px)}
+.birth.go .o2{transform:translateX(130px);opacity:1}
+.bridge{position:absolute;top:50%;left:50%;height:2px;width:0;margin-left:-130px;background:linear-gradient(90deg,var(--aq),var(--li));transition:width 1.4s 1.2s}
+.birth.go .bridge{width:260px}
+.bdate{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-family:"Chakra Petch";font-size:20px;color:var(--li);opacity:0;transition:opacity 1s 1.6s;white-space:nowrap}
+.birth.go .bdate{opacity:1}
+@media(max-width:560px){.birth.go .o1{transform:translateX(-80px) scale(.8)}.birth.go .o2{transform:translateX(80px) scale(.8)}.bridge{margin-left:-80px}.birth.go .bridge{width:160px}}
+.bnums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.bnums div{text-align:center;padding:18px 8px;border:1px solid #2e2a55;border-radius:12px}
+.bnums b{display:block;font-family:"Chakra Petch";font-size:clamp(26px,3.4vw,40px);color:var(--li)}
+.bnums span{font-size:13px;color:var(--dim)}
+@media(max-width:760px){.bnums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hrs{margin-top:34px}
+.hr{display:grid;grid-template-columns:60px minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.hr .tr{height:16px;background:#151236;border-radius:4px;overflow:hidden}
+.hr .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--li),#e2d9ff);border-radius:4px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.hr .v{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="band birth" id="birth"><div class="wrap">
+  <h2 class="rv" style="text-align:center">Birth of ENMU CHAN</h2>
+  <p class="lede rv" style="margin:14px auto 0;text-align:center">On 5 June 2026 EnmityXD split off a second channel, @Enmity2nd, for everything that isn't Wuthering Waves. Five days later the first stream went live: Need for Speed Most Wanted, labelled "first game on this channel".</p>
+  <div class="cell" id="cell">
+    <div class="bridge"></div>
+    <div class="orb o1"><img id="av1b" alt="EnmityXD avatar"></div>
+    <div class="orb o2"><img id="av2" alt="ENMU CHAN avatar"></div>
+    <div class="bdate">5 JUNE 2026 · @Enmity2nd</div>
+  </div>
+  <div class="bnums">
+    <div class="rv"><b data-n="309">0</b><span>subscribers</span></div>
+    <div class="rv"><b data-n="100">0</b><span>uploads</span></div>
+    <div class="rv"><b data-n="94">0</b><span>streams</span></div>
+    <div class="rv"><b data-n="547">0</b><span>hours live</span></div>
+    <div class="rv"><b data-n="190887">0</b><span>channel views</span></div>
+  </div>
+  <div class="hrs" id="hrs"><h3 class="rv" style="font-size:22px;margin-bottom:10px">Hours streamed on ENMU CHAN, by month</h3></div>
+  <p class="lede rv" style="margin-top:18px">Growth here is all hours: from 36 hours in June to 166 in November, when GTA 6 launched and became a 14-day marathon at 60 FPS alongside the Phantom Blade Zero 66-days challenge.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,70px);margin-top:30px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.gr{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 60px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.gr .tr{height:14px;background:var(--line);border-radius:4px;overflow:hidden}
+.gr .tr i{display:block;height:100%;width:0;border-radius:4px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.gr .v{text-align:right;white-space:nowrap;color:var(--dim)}
+</style>
+<section class="band" id="games" style="background:var(--bg2)"><div class="wrap">
+  <h2 class="rv">What he played: hours live by game</h2>
+  <p class="lede rv">Wuthering Waves owns the main channel. ENMU CHAN became the home for soulslikes, open worlds and GTA 6.</p>
+  <div class="two"><div id="gA"><h3 class="rv" style="font-size:22px">@Enmity07</h3></div><div id="gB"><h3 class="rv" style="font-size:22px;color:var(--li)">@Enmity2nd</h3></div></div>
+</div></section>
+
+<style>
+.hof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+@media(max-width:860px){.hof{grid-template-columns:1fr}}
+.hof h3{font-size:20px;margin-bottom:10px}
+.rk{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.rk:hover .rt{color:var(--aq)}
+.rk .n{font-family:"Chakra Petch";font-size:20px;color:var(--co)}
+.rt{font-size:14px;font-weight:700;line-height:1.35;transition:color .2s}
+.rm{font-size:12.5px;color:var(--dim)}
+.rk .tr{height:4px;background:var(--line);margin-top:6px;border-radius:2px;overflow:hidden}
+.rk .tr i{display:block;height:100%;width:0;background:var(--co);transition:width 1.2s}
+</style>
+<section class="band" id="hall"><div class="wrap">
+  <h2 class="rv">Hall of fame</h2>
+  <p class="lede rv">The most-watched uploads of 2026 on the main channel, by current view count.</p>
+  <div class="hof" id="hof"></div>
+</div></section>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.ctrl button{font:600 14px Manrope;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:22px;padding:10px 16px;min-height:44px}
+.ctrl button.on{background:var(--aq);color:#04161a;border-color:var(--aq)}
+.ctrl button:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(18px,1fr));gap:4px;margin-top:22px}
+.wall a{aspect-ratio:1;border-radius:3px;display:block;opacity:0;transform:scale(.3);filter:brightness(var(--b,1));transition:opacity .4s,transform .4s,filter .2s}
+.wall.done a{transition-delay:0s!important}
+.wall.go a{opacity:1;transform:none}
+.wall a:hover{filter:brightness(1.9);transform:scale(1.5);z-index:2}
+.wall a.l{background:#14a597}.wall a.s{background:var(--co)}.wall a.v{background:#4d7cff}.wall a.b{background:var(--li)}
+.wall a.off{opacity:.08!important}
+.wall a.m1{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#tip{position:fixed;z-index:70;pointer-events:none;background:#fff;color:#04161a;font-size:13px;font-weight:700;padding:6px 10px;border-radius:6px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.wk{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--dim);margin-top:12px}
+.wk i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+</style>
+<section class="band" id="wall" style="background:var(--bg2)"><div class="wrap">
+  <h2 class="rv">Every single upload of 2026</h2>
+  <p class="lede rv">401 squares, one per upload across both channels, in date order. Brighter is more views. Hover for details, click to watch.</p>
+  <div class="ctrl" id="ctrl" role="group" aria-label="Filter uploads">
+    <button class="on" data-f="all">All 401</button><button data-f="l">Streams</button><button data-f="v">Videos</button><button data-f="s">Shorts</button><button data-f="b">ENMU CHAN</button>
+  </div>
+  <div class="wk"><span><i style="background:#14a597"></i>Stream</span><span><i style="background:#4d7cff"></i>Video</span><span><i style="background:var(--co)"></i>Short</span><span><i style="background:var(--li)"></i>ENMU CHAN</span></div>
+  <div class="wall" id="wl"></div>
+</div></section>
+
+<style>
+.fut{position:relative;overflow:hidden}
+.spot{position:relative}
+.dark{filter:blur(6px) brightness(.35);transition:filter .3s}
+.lit{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:radial-gradient(circle var(--r2,190px) at var(--x2,50%) var(--y2,50%),#000 55%,transparent 100%);mask-image:radial-gradient(circle var(--r2,190px) at var(--x2,50%) var(--y2,50%),#000 55%,transparent 100%)}
+.fc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:10px 0}
+@media(max-width:760px){.fc3{grid-template-columns:1fr}}
+.fcard{padding:24px;border-radius:14px;border:1px solid var(--line);background:#081b22}
+.fcard b{display:block;font-family:"Chakra Petch";font-size:clamp(36px,4.5vw,50px);line-height:1}
+.fcard .k{font-size:13px;color:var(--dim)}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+@media(max-width:760px){.next{grid-template-columns:1fr}}
+.next div{border-top:2px solid var(--co);padding-top:12px}
+.next b{font-family:"Chakra Petch";font-size:20px;display:block;margin-bottom:6px}
+.note{font-size:13px;color:var(--dim);margin-top:24px}
+</style>
+<section class="band fut" id="future"><div class="wrap">
+  <h2 class="rv">What 2027 could look like</h2>
+  <p class="lede rv">Three paths, projected from this year's real pace. Move your cursor (or tap) across the cards to bring them into focus.</p>
+  <div class="spot" id="spot">
+    <div class="fc3 dark" aria-hidden="true" id="dk"></div>
+    <div class="fc3 lit" id="lt"></div>
+  </div>
+  <div class="next">
+    <div class="rv"><b>10K this month</b>About 510 subscribers to go. At the November pace that lands around mid-December 2026.</div>
+    <div class="rv"><b>Wuthering Waves 4.0</b>He has already reacted to the new cast and the leaked gameplay. Launch-week pulls, guides and damage tests are where his biggest spikes come from.</div>
+    <div class="rv"><b>Kuro's new game</b>His 3 December stream title calls out Kuro's newly announced game. A day-one guide channel in Hindi is a ready-made lane.</div>
+  </div>
+  <p class="note">Projections are estimates, not YouTube data: they extend today's 9,490 at roughly 53, 35 or 20 new subscribers a day through 2027. All other figures were read from YouTube on 4 December 2026; view counts keep changing.</p>
+</div></section>
+
+<style>
+footer{padding:50px max(5vw,16px) 70px;border-top:1px solid var(--line);text-align:center;color:var(--dim);font-size:14px}
+footer .disp{font-size:clamp(28px,4vw,44px);color:var(--ink);margin-bottom:16px}
+footer .lk{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+footer .lk a{padding:12px 18px;border-radius:24px;border:1px solid var(--aq);text-decoration:none;color:var(--aq);font-weight:700}
+footer .lk a:last-child{border-color:var(--li);color:var(--li)}
+</style>
+<footer>
+  <div class="disp">See you in 4.0, Rovers.</div>
+  <div class="lk"><a href="https://www.youtube.com/@Enmity07">@Enmity07 · EnmityXD</a><a href="https://www.youtube.com/@Enmity2nd">@Enmity2nd · ENMU CHAN</a></div>
+  <div>A fan-made recap built from public channel data. Not affiliated with YouTube or Kuro Games.</div>
+</footer>
+</main>
+<div id="tip"></div>
+
+<script>window.IMG=new Proxy({av1:"https://yt3.googleusercontent.com/PmrrFvxPgQ_UW1DSUKfv4wPyy-R23cc1qtkscO5rk01Hp8WYUAhArV4qfArBG-vriAy6Dfg6_gc=s160-c-k-c0x00ffffff-no-rj",av2:"https://yt3.googleusercontent.com/gfQ1euzM8QSITrMFXmVVQ9sNhQkK1Mlk9Guka7z4t7B7uu1Z1VW7py3Y_99X5ozXJk3N_7IB=s160-c-k-c0x00ffffff-no-rj"},{get:(t,k)=>typeof k!=='string'?undefined:(t[k]||'https://i.ytimg.com/vi/'+k+'/mqdefault.jpg')});</script>
+<script>
+window.WALL_A="wYOpmYCEQeo,l,0102,511;pId-v5TNy1o,s,0104,944;_gLPvAYNkrw,v,0104,804;ol0uFem7upg,l,0104,481;GNPHzk31PNM,l,0105,634;oWmwH39oOE4,l,0106,360;4tmXsKiVaFg,l,0107,316;zDR9QzdKgsQ,l,0108,300;LkPXndKgOBA,s,0109,2324;idDYKWeVMDY,l,0109,867;P_NPmTDaoec,s,0111,1319;vaa_VcqFlvA,l,0112,883;5yLSqGygzIk,v,0113,1085;VBoiEUFBkYo,l,0114,1069;QQ359cK_fP4,s,0115,1665;oqr3yopmDOU,l,0115,544;OWiyRkoljjU,v,0116,666;HeiAaNX7en0,l,0116,541;aKLekdEiO_8,l,0119,655;MSuuC4ubmeE,l,0120,439;1iVshxe05TE,l,0121,544;c6viyS2cGfY,v,0122,2110;vc9qo1qN708,l,0122,873;seocImA5J3A,s,0123,9932;eWfrShnBJCM,v,0123,1100;t7YBbj1yYX4,l,0123,662;6MCqj4eiGN4,l,0124,660;ZGU_yICQgzE,v,0126,565;XZWXpGDPKWA,v,0127,1024;h9_SBt1B9ds,l,0128,1004;NkU6ihdJgm0,l,0129,557;IYErtmiOBIk,l,0131,464;TZChsr-i42Y,l,0131,437;HtvDduKNuO0,v,0201,506;UIejGsXJkF0,v,0202,492;qUUqwuKsK3E,l,0202,557;bhFhJNWtaYY,l,0203,572;ImWThs97_mY,l,0204,1703;unSB5U38JHA,l,0205,1081;oDL2W58lhuA,v,0206,1086;o9zXddNsE4Y,s,0207,2369;MpFlt-dhnso,l,0207,601;b5p8WR80V_4,s,0208,5494;C9-j6ZNo_yM,v,0208,691;gahtcCSiVGU,v,0209,819;_thPeW6tN5Q,l,0209,420;Tx1O_-AYv-Y,l,0209,706;fE8AfkX5QjY,l,0211,516;GYFf-Qht8rg,l,0212,451;I6Rkcg3NxHE,l,0215,726;lTQxh0O4jSs,s,0216,1601;QY-DpnNRj9Q,s,0216,2070;JftjR70O904,l,0216,511;WNWiDqDh1Ek,l,0218,744;Xaf23hJ3JxY,l,0220,379;JtBRA5d2As8,l,0221,339;0RITgmGx47s,s,0223,2041;Aibqu9bE_Zo,s,0223,4230;HpAVL5HUgYg,l,0224,488;Ev1j0tK-iks,l,0226,356;9wkCQNxdzFI,l,0226,1690;T2Tt2Mx3SAY,l,0227,239;oqi_oeGnBqU,l,0227,309;jzefVj18_Nw,l,0228,424;a_wqTa9q1sU,l,0301,513;n9ERyhykeck,l,0302,885;sOqjdd9S6_E,s,0303,2692;mTM_zTTMAIA,s,0303,1102;Bauv2r_Hqjs,v,0304,666;cQYn48sfHhM,s,0306,1136;kwo3t3RiuA0,l,0307,356;rOlPMGVa4VU,s,0309,795;5msFP7bC2jY,l,0309,396;g28Aem_Fk8c,l,0311,281;YuqbnnyMNQM,l,0312,236;WEPO-ND0QF0,s,0313,8793;qA-Sp5BNV3Q,l,0313,478;aX8uh-srrHc,v,0314,653;CCDquQnrGsY,l,0314,1171;QpFVEn96Bco,l,0315,922;2qoCsDH8YGo,v,0317,455;LtjQuhYa730,l,0318,806;vLmauOOUF84,l,0319,1179;A7yVVV9cNy4,l,0321,295;tcew0ZkiZ1c,l,0321,451;WwGI9W71LA4,l,0322,286;12Brk6SV728,l,0323,364;xKiepy2EgqU,l,0324,219;NMO8O8aEcoU,l,0325,441;gJpQZ9vLp7I,l,0325,330;nLSXA_jhnAQ,s,0326,1557;pZIYlWajz8k,s,0326,4187;YOnWdB0Eo5o,l,0326,510;WF7UXJOIVk8,l,0329,189;fFSVAih6gA0,l,0330,160;bLBxiZVbG4Y,l,0330,586;2y2jblVNrTA,s,0331,1680;FoOmXnFruvk,l,0331,685;9jfGwpkI-XA,s,0401,3245;ZjZ2GULsFgA,l,0401,247;GLCsuvOEgvk,l,0403,151;YKGEualxh2Q,s,0406,1689;SPofxr41neM,l,0406,314;dm3Rq_hOJhc,l,0407,326;ReIQ_lCYfKU,s,0408,4310;FwYwLxpgvBM,l,0408,169;EV6YWkmM-PE,l,0409,471;vmo3jENsnTM,l,0410,341;ujspqPwvHFw,s,0411,4568;cmGyrCy_-tg,v,0412,984;CQJH6RVkcT8,l,0412,213;pxN-O8LB6lo,l,0413,639;t1j-gK5e3zg,s,0416,2342;DAm4qm-6MXQ,l,0416,637;jkqE_4TfXHU,s,0417,2476;M3-VS1FA00Y,l,0417,852;IrAyu0r9jgw,s,0418,1731;Pp1NYp94jgQ,s,0418,3839;nKxGnXMzjQc,v,0418,963;mngSd98_UOk,l,0419,573;toSILTYxLkw,v,0420,1064;BggsivyTBqs,v,0422,2286;Zcsbd26HRfs,l,0424,822;aWu9j9yaRrk,v,0426,2020;kzxOz8pSdY4,l,0427,436;D1Ua-UZbvNg,v,0428,800;Ea1BtB-2nD8,l,0428,787;dBw5qaULUIU,l,0429,1990;N6gTV0FI-SM,l,0429,649;6hSvsutwKoM,l,0430,935;m038XHL334w,v,0501,1037;ynZtqFVU0C0,v,0502,6225;9ZarL7U9vAA,v,0505,1211;U59rc0AAgP8,s,0506,2663;CVLSMcCzLZ4,l,0506,605;h26xxuvzurw,v,0507,567;V2QYYahGS1Y,l,0508,280;-rS6E5deEgM,l,0508,411;yPgmQxwhHZc,l,0509,607;FEkzxCjR8Y0,l,0510,598;DyxexG5WXAs,l,0511,484;ezJbz3Xx7aI,s,0513,2567;YjUOv2qpOMY,v,0517,727;hZ8SRMkVU44,l,0520,878;z9DZqZsDbEE,l,0521,335;nLLwE8g-s5M,l,0522,477;hWVRTLctLCI,l,0523,374;a8w-Dt6HdMA,v,0524,386;Qa_evlVM3E8,l,0526,407;fXWcpmC5XL0,l,0527,294;zFX2slloeTI,l,0528,215;ZP9-yBXJwkg,s,0529,3643;Q_lTlk3RxNo,v,0529,1138;rn6JdORzqcM,l,0529,183;9hv_qS76M_A,v,0530,3741;x9PqEYyAHAo,l,0531,158;5805kTPk5UM,v,0601,845;Q7mfetKe1yM,l,0601,777;V8XD7j-scq4,l,0603,471;81Or1W-2qIU,l,0603,274;tQePQDmqIG4,l,0607,1628;QXK23_yeWuU,l,0608,674;L4opWwko9bM,v,0609,650;WQzHumRsML0,v,0610,2229;ZKvVLadtKF8,v,0613,1066;-eoBNQNTGEs,v,0613,993;7ga6H89hF7E,l,0613,992;TDZDDz4PqFI,s,0614,3959;CjKT6y0wh7M,v,0614,755;ZzG3qj1G3LU,v,0614,609;RDcVpdUN1LA,l,0614,636;PLJhSxFRiwA,l,0616,407;BXHZ60WPAis,l,0617,374;QGinGjRNX6A,l,0618,454;mOmpUHG6FxA,l,0619,560;G8XGGiEC_Z0,l,0624,534;t_-jJ92R_AE,v,0626,773;ul1H-PwiUpU,l,0626,850;w_t6MeKz_qE,v,0627,1162;KlmR_fn1u7A,l,0627,664;bFwQhiqd08Y,l,0628,359;L-ysX28cN3w,l,0629,406;rjgupYRYB8o,l,0630,318;F46oTO-GcNs,l,0702,897;lMgd4aHzH6c,v,0705,1505;i8BUvGnzgPo,l,0705,227;Ntuw7XnU3yc,l,0707,661;b98y9Tp5FkY,l,0708,703;uVQ-rXcMkAA,l,0709,1195;kAwvrMn5rNA,l,0709,292;Rnk8YjaAfxw,l,0710,1596;6rKALM54Rpc,l,0711,1445;TFrs4i1wPuE,v,0712,983;UOwYnzHn1IA,l,0712,888;HMdXxyhuIVs,v,0713,700;cTGLiKo9ri0,l,0715,246;2lq98Ar6VVc,l,0717,541;HuQYxaGZjrs,l,0718,601;208Oklkvi_4,l,0720,465;hr_UO1QAhEE,l,0724,477;utJAoFcs3EU,l,0726,680;pfjhfPmWYLI,l,0726,353;UnIPEAuSL88,l,0728,269;dYWQr8dGcu0,l,0728,327;3XxVVCqWXRQ,l,0729,1673;KPfELATKH6k,l,0729,438;TLJ_THVsWQg,v,0801,1112;SCkbzxycnVg,l,0804,375;RqryV1hMtHg,l,0805,466;99nmz7_B1_s,v,0807,655;tXq8FQF6OOk,l,0807,553;m78qM-CdO4I,l,0809,370;sYUS9RVRl4A,s,0815,1788;8LfQ6skWhPk,l,0815,1549;rADy4RYyW1M,v,0816,1108;1kGibeOzbcc,l,0818,733;M-5tNFmEmqw,l,0818,998;pB_lbC1uWa4,l,0818,576;MPQtPzWu3vg,l,0819,492;m_mxplGor3w,v,0820,1570;KKMSps-ET8g,l,0820,2149;TvXShBSXq0A,l,0821,961;K_E9lcfsvRU,v,0822,2202;9Dimk8n3Nok,l,0825,666;NAn04aqH2V4,l,0826,648;RQRw5Vtzghs,l,0827,1099;ZGC_Md_faIk,l,0901,1376;87sFtPPkY1o,v,0902,1009;iiOJAPAzgjA,l,0903,3648;aVpNQgco1Gs,l,0909,3351;oWXQ_bdsrKk,l,0909,667;obzoEdT3D5c,v,0910,2292;e1SDkiMCnXs,l,0911,1470;b8rJ6JgTZnI,l,0915,1028;e41XCazYHSM,l,0916,779;oq15JaTyXcE,l,0917,1549;DFYQ_LeTd2Q,v,0920,4382;4jfRBV6RkAE,v,0924,5669;ujQ_8C7Mtf0,l,0925,1733;zjZD1UGIhao,v,0927,2728;nl4HqpS2JGc,s,0928,2360;kDyIXAALehE,s,0929,1968;1NQ-MDWe1M4,l,0929,3485;qIXiGzjFtt4,l,0929,3931;G2vYSv7Sei8,l,0929,4951;7z6HIsWm9CY,l,0930,2885;vRkd3AEh858,s,1001,3901;N1A2Tv6373w,l,1001,1660;LDfHb9FQ_Ic,v,1002,2328;ezJvHVgH8VY,l,1002,1317;zhJKywDVmH0,s,1003,2308;2UEfB3jHF54,l,1003,990;zEObVXxJfEo,l,1003,586;VJgso5OnjIA,l,1005,1630;WCrGWROWEP8,l,1007,1892;93oG1D_JSQw,v,1009,2588;HGyJ4ex35z8,v,1010,1237;_8QJb3nI-_k,l,1011,1191;wALeyfTzp64,l,1013,892;wE5Z2J7I6mk,l,1015,1937;OGgDmAzICKs,l,1017,803;gHof6om1CDI,s,1019,1632;EMOyKJ0W5no,l,1020,1011;3ifGVWjwZv4,l,1021,2365;3R-neEqtHGg,v,1022,1798;PLj63OhgMNQ,s,1023,3247;f5HRTCei40s,l,1023,1079;zJzTn2l-Kl4,s,1025,9712;DM03EsjCaa8,l,1025,1669;0wK_LbXumOs,l,1027,1178;xlZ0AoKs5ZQ,s,1028,2868;Q0Fvg8BjZfo,l,1028,1296;G7bguaR2sR0,s,1102,2943;2nM1s9MIcEs,l,1104,1198;TpgnMPkGkmY,v,1106,867;3u4EKSIASyY,l,1106,1608;w3IRPCeU79k,v,1110,2273;JDuHMhdOtBw,l,1110,1090;dzHO3Rbv2zw,v,1111,611;AtGz3Hc0kE0,l,1111,1349;IJW42t-zs60,l,1112,2239;JXMQTKxt4Kw,v,1113,879;4gtjqhZRNPA,s,1114,1641;TycKJ-ipPaQ,s,1116,2070;M6S_vCsHFcc,s,1116,1979;1IRJWh1UreQ,l,1116,890;NsQ0klP14jQ,s,1117,2453;uGG3c9DaMVQ,s,1118,1865;ktLdqsfHj0U,v,1118,1080;CYTtW6kNyVM,l,1119,1135;5ifIH0iBiVM,l,1119,1146;8TGe9qYPkuE,v,1120,0;vyk2THtsDEA,s,1122,1641;qMBgcM2p9_I,s,1124,673;jwI55wVhoiQ,l,1124,933;h-KKcBWaZ3M,s,1127,1488;WKU2yBG0KGU,s,1128,891;6GWi0DNUUbs,l,1129,887;rF2fl5yj9s8,s,1201,742;60AJpcGkxXg,l,1202,628;iZMUjB-qCC8,l,1203,1146";
+window.WALL_B="AGzjkK8RUUc,l,0610,94;0ycm-Zj7sGs,l,0612,117;99Jj56OOmQc,l,0614,58;UIQn55EzwmI,l,0616,80;0r9KEj4O4Bw,l,0624,153;3wCgTPkIePs,l,0629,69;1TFTvKfrFpI,l,0630,80;INqKveaUkTA,l,0701,88;ReGADJ9zF58,l,0703,198;nEOwjY0Wr6U,l,0704,416;C5gFtC2SqWI,l,0706,92;7upAt7FVXQw,l,0714,184;LFA2iWKKuJ4,l,0715,197;8LrRFkc0YEc,l,0716,183;FSH-ckEoN-w,l,0717,273;TN_d8O2KSkg,l,0719,217;_puuksPvkFA,l,0720,74;S-QjTVFcJrg,l,0722,127;t5f7ehpy3QA,l,0723,106;IrR1_ty1YVw,l,0726,164;s8CAVZA3GqI,l,0729,240;Q6ThK5n8XNI,l,0801,672;woptrf4wblQ,l,0802,978;H1Azggdk73Y,l,0802,195;kVdbCvGw6fo,l,0802,221;u-2EZ46rf_c,l,0803,511;W92KYtoXKss,l,0804,259;ERTs2-S1nx8,l,0805,261;VQhjOp-fwU0,s,0806,1246;q4rb1QaVLQA,l,0806,204;UevuTcOalQs,l,0810,136;n87LDvEUBAA,l,0823,605;A5kDQVOIShg,l,0824,193;aD182GVxGxQ,l,0825,349;OFQoXalEqR4,l,0826,221;gpp8yxM52t4,l,0827,254;rJTkQzt2xHY,l,0901,377;0uOfqzdpgls,l,0902,539;8s5PVcWfjNY,l,0903,242;enumMXV3vMU,l,0903,259;YKp-7cy29W0,l,0904,253;mNi8OkycHgk,l,0909,190;Q8ilFYldmvA,l,0910,218;WUc0OUhW1Lc,l,0912,441;XLwFsu0MGRs,l,0913,222;wvHoYn_FRfI,l,0913,1144;8Ij4D32tYx0,l,0914,677;EdNV51zp1kE,l,0915,249;icP4I1ZlBLk,l,0916,615;UMDyD8BclmY,l,0925,367;rtj2-Gm4FRQ,l,0926,727;g17TQn0mCPI,l,0927,919;oqtp9N-rgNU,l,0928,652;eQwoRB46uxk,l,1005,580;pNikJgkob_E,l,1008,363;JyyCPcdMigs,l,1014,561;IK08atzrI8A,l,1016,368;_sx2Sxb6DWU,l,1017,665;Me1slErz1bo,l,1018,374;jEMGZsyaQfU,l,1018,351;ySV2s_zHhcY,l,1019,982;xx5XPoFNM3o,l,1020,758;79XiWzUJiys,l,1021,688;ZE8jXUigEwo,l,1024,594;DHN21GZMtIk,l,1026,436;gOxySTF79Gs,l,1027,978;p7xgx5g4ypo,l,1029,563;I05XtDd5tP0,l,1029,1429;Mzke4pTIw6s,l,1030,493;AT7eHYhTaek,l,1030,2315;jMW7DzvsORg,l,1031,695;HJGfzcCr1sM,l,1101,427;jc7EQarP3yc,l,1101,578;lNLsi_I6K7g,l,1101,847;Q0-6CAaI6Yo,l,1102,668;BcP304XiUJo,l,1102,573;U617W3S49D0,l,1108,1118;SBBx-1F1U-o,l,1109,1082;urgek1_k2u8,l,1109,1097;EHWwn27lcyY,l,1110,387;ReqRyNveXq0,l,1114,470;V_aingBAj1U,l,1116,475;TuXvGiR5CNk,s,1118,62;reSweHsDxz4,l,1118,488;q11yzMGP9oI,s,1120,1283;wQNUmpgV0o0,l,1120,438;BZR2cmB8kzs,l,1122,383;DFeA6DVHfbY,l,1122,864;IAV65xtm_7o,s,1123,322;IITxaXIaeo0,l,1123,450;a6b75X-kPw8,s,1124,453;NsM1QBRbKno,l,1124,318;g78Qc1JDjQg,l,1125,303;l4l4g4JfUPs,l,1126,610;IeGKHwPv228,l,1127,218;O9eo3mDZWz4,l,1128,338;R4E53zaOriA,l,1129,211;8ualUD9L5nA,l,1130,249;HpcOB-g1e6Y,s,1201,518;UOHaoP3Dg3Y,l,1203,147";
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('en-IN');
+const IMG=window.IMG||{};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const yt=id=>'https://www.youtube.com/watch?v='+id;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+['av1','av1b'].forEach(i=>{if(IMG.av1)$('#'+i).src=IMG.av1});if(IMG.av2)$('#av2').src=IMG.av2;
+
+/* hero letters */
+$$('.name').forEach(nm=>{nm.innerHTML=[...nm.textContent].map((c,i)=>`<span class="ch" style="animation-delay:${.08*i}s">${esc(c)}</span>`).join('')});
+
+/* cursor */
+const cur=$('#cur'),ring=$('#ring');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+if(matchMedia('(pointer:fine)').matches){document.body.classList.add('fc');
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.transform=`translate(${mx}px,${my}px)`});
+document.addEventListener('mouseover',e=>{ring.classList.toggle('big',!!e.target.closest('a,button,.name'))});
+(function loop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop)})();}
+
+/* reveal masks */
+function reveal(el,vx,vy,vr,R){let auto=true,t=0;
+ const set=(x,y)=>{el.style.setProperty(vx,x+'px');el.style.setProperty(vy,y+'px')};
+ const mv=e=>{const p=e.touches?e.touches[0]:e,b=el.getBoundingClientRect();auto=false;set(p.clientX-b.left,p.clientY-b.top)};
+ el.addEventListener('mousemove',mv);el.addEventListener('touchmove',mv,{passive:true});
+ el.addEventListener('mouseleave',()=>auto=true);
+ el.style.setProperty(vr,R+'px');
+ (function a(){if(auto&&!RM){t+=.012;const b=el.getBoundingClientRect();set(b.width/2+Math.sin(t)*b.width*.32,b.height/2+Math.sin(t*2)*b.height*.18)}requestAnimationFrame(a)})();}
+reveal($('#stage'),'--x','--y','--r',innerWidth<600?110:170);
+
+/* particles */
+const cv=$('#fx'),cx=cv.getContext('2d');let P=[];
+function sz(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;P=Array.from({length:innerWidth<600?40:90},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*1.8+.4)*devicePixelRatio,v:(Math.random()*.3+.08)*devicePixelRatio,h:Math.random()<.2?'255,90,100':Math.random()<.3?'169,147,255':'57,225,207'}))}
+sz();addEventListener('resize',sz);
+(function fx(){cx.clearRect(0,0,cv.width,cv.height);for(const p of P){p.y-=p.v;if(p.y<0){p.y=cv.height;p.x=Math.random()*cv.width}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fillStyle=`rgba(${p.h},.55)`;cx.fill()}if(!RM)requestAnimationFrame(fx)})();
+
+/* count-up */
+function count(el){const n=+el.dataset.n,d=1600,s=performance.now();(function f(t){const k=Math.min(1,(t-s)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(n*e));if(k<1)requestAnimationFrame(f)})(s)}
+
+/* journey data */
+const M=[
+{m:'Jan',p:'v3.0 Lahai-Roi → v3.1',h:'New map, new grind, a new gacha',s:"The year opens inside Wuthering Waves 3.0: Lahai-Roi exploration, ToA reset account takeovers and Mornye pulls. Then Arknights: Endfield launches globally and he turns it into a day-by-day free-to-play series. Busiest live month of the year at 108 hours, with Elden Ring randomizer chaos alongside @HimiKheltaHai and @BabyDaggur.",st:[7,5,21,108,36339],f:[['seocImA5J3A','s','AEMEATH & LUUK AURA FARMED IN THIS ONE','23 Jan',9932],['h9_SBt1B9ds','l','Arknights Endfield F2P Day 3','28 Jan',1004],['c6viyS2cGfY','v','Arknights Endfield gacha system explained','22 Jan',2110]]},
+{m:'Feb',p:'v3.1 · Aemeath',h:'Aemeath arrives, Leon kicks doors',s:"Aemeath lands on 4 February and gets the full treatment: pull stream, main quest, best-build stream, a sequence damage comparison. Late February he runs Resident Evil 9 end to end in four parts and clips Leon one-liners into Shorts. Luuk Herssen's showcase and banner close the month.",st:[5,6,20,95,34211],f:[['b5p8WR80V_4','s','I WOULD LET THE WORLD BURN !!','8 Feb',5494],['ImWThs97_mY','l','AEMEATH IS HERE: testing and story','4 Feb',1703],['9wkCQNxdzFI','l','LUUK HERSSEN IS HERE: massive pulling','26 Feb',1690]]},
+{m:'Mar',p:'v3.2 · Sigrika',h:'Dark Souls, drunk streams and Hiyuki hype',s:"The most streams of any month: 23. A first-ever Dark Souls Remastered playthrough runs eight parts, a two-night drunk stream turns into FIFA chaos, and v3.2 brings Sigrika. The Short 'Hiyuki SAVED WUWA v3.2' becomes one of the year's biggest at 8.8K views.",st:[3,8,23,93,35455],f:[['WEPO-ND0QF0','s','Hiyuki SAVED WUWA v3.2 !!','13 Mar',8793],['vLmauOOUF84','l','SIGRIKA IS HERE: main story','19 Mar',1179],['CCDquQnrGsY','l','DRUNK STREAM: FIFA and multiple games','14 Mar',1171]]},
+{m:'Apr',p:'v3.3 · 2nd Anniversary',h:'3,000 subscribers and an anniversary patch',mi:'Milestone: 3K special stream on 19 April',s:"Wuthering Waves turns two. He hosts the v3.3 anniversary watchparty, celebrates 3K subscribers two days later, and is there on day one when Hiyuki drops on 29 April. The same week Neverness to Everness launches and he jumps in with a beginner tips video that crosses 2K views.",st:[6,8,18,67,42869],f:[['mngSd98_UOk','l','3K SPECIAL: thank you for being with me','19 Apr',573],['dBw5qaULUIU','l','v3.3 IS HERE: Hiyuki testing and pulling','29 Apr',1990],['aWu9j9yaRrk','v','5 Must-Know Tips Before Starting NTE','26 Apr',2020]]},
+{m:'May',p:'v3.3 Phase 2 → v3.4',h:'The damage test that topped the year',s:"'Hiyuki S0 vs S6 Damage Test' goes up on 2 May and becomes his most viewed long video of 2026. Denia arrives, the Cyberpunk collaboration gives out a free 5-star Rebecca, he plays 007 First Light start to finish, and the 3.4 astrite count video pulls 3.7K.",st:[8,3,15,60,30211],f:[['ynZtqFVU0C0','v','Hiyuki S0 vs S6 Damage Test | Is S6 Broken?','2 May',6225],['9hv_qS76M_A','v','OVER 100 PULLS IN 3.4?! Astrite breakdown','30 May',3741],['ZP9-yBXJwkg','s','THIS SONG HITS DIFF NOW','29 May',3643]]},
+{m:'Jun',p:'v3.4 · Lucy, Rebecca, Lucilla',h:'A second channel is born',mi:'New channel: ENMU CHAN (@Enmity2nd) created 5 June',s:"The most guide videos of any month (9): Lucy and Rebecca, Lucilla comparisons, a Spectro DPS showdown, and the first look at Hsin and a 5-star Yangyang. And on 5 June, ENMU CHAN is created for variety games. Its first stream, Need for Speed Most Wanted, goes live on 10 June.",st:[9,1,17,56,23419],f:[['AGzjkK8RUUc','b','NFS MOST WANTED: first game on this channel','10 Jun',94],['WQzHumRsML0','v','Lucy vs Jinhsi vs Luuk vs Zani: best Spectro DPS','10 Jun',2229],['TDZDDz4PqFI','s','Fresh Characters, Fresh Meta?','14 Jun',3959]]},
+{m:'Jul',p:'v3.5 · Yangyang SP',h:'Giveaways and a 10-hour exploration run',s:"v3.5 brings Yangyang SP and a new region. He announces a 5× Lunite giveaway and explores all of Xuanfang in one stream that runs past ten hours, then picks up a new camera. Over on ENMU CHAN: Fears to Fathom horror nights, Dark Souls 2 and the start of a Nine Sols journey.",st:[3,0,20,87,17162],f:[['6rKALM54Rpc','l','GIVEAWAY + EXPLORING ALL OF XUANFANG','11 Jul',1445],['lMgd4aHzH6c','v','3.5 Total Pull Count in 3 Minutes','5 Jul',1505],['3XxVVCqWXRQ','l','SUISUI IS HERE: will she come home?','29 Jul',1673]]},
+{m:'Aug',p:'v3.6 · Qingxiao',h:'India’s first hologram tournament',mi:'Event: first Indian Hologram Tournament kickoff, 15 August',s:"On Independence Day he kicks off what he billed as the first Indian Hologram tournament. v3.6 delivers Qingxiao and a story-mode stream. ENMU CHAN gets busy: Nine Sols finale, Palworld, Among Us with @BabyDaggur and @himirez, Forza Horizon 6, and a live reaction to the first GTA 6 extended look.",st:[5,1,14,54,20070],f:[['KKMSps-ET8g','l','QINGXIAO IS HERE: v3.6 begins','20 Aug',2149],['8LfQ6skWhPk','l','First Indian Hologram Tournament kickoff','15 Aug',1549],['K_E9lcfsvRU','v','Qingxiao Is a MUST PULL?!','22 Aug',2202]]},
+{m:'Sep',p:'v3.7 · Jingran, Hsin',h:'The breakout: Hsin season',mi:'Milestone: 4K subscribers on 15 September',s:"Everything clicks. The Jingran pull stream tops 3K, 4K subscribers arrive mid-month, and the v3.7 explainer and pull-count videos hit 4.4K and 5.7K. Then Hsin launches on 29 September: 'Streaming until Hsin is here' becomes the most watched stream of his year. ENMU CHAN runs Onimusha, Wolverine and an Elden Ring soul-link randomizer.",st:[5,2,13,48,51261],f:[['G2vYSv7Sei8','l','STREAMING UNTIL HSIN IS HERE','29 Sep',4951],['4jfRBV6RkAE','v','v3.7 TOTAL PULL COUNT IN 5 MINUTES','24 Sep',5669],['DFYQ_LeTd2Q','v','Wuthering Waves 3.7 EXPLAINED in 11 Minutes','20 Sep',4382]]},
+{m:'Oct',p:'v3.7 Phase 2 · Suoming',h:'5,000, a broken monitor and a lore bomb',mi:'Milestone: 5K subscribers, celebrated live on 5 October',s:"The most viewed month on the main channel (53K views on October uploads). 5K comes three weeks after 4K. His monitor dies mid-month (there is a stream about it), he wins another 50-50 for Suoming, and the 'lore drop we never saw coming' Short reaches 9.7K. ENMU CHAN marathons Witcher 3 to find Ciri, then starts a zero-death Phantom Blade Zero run on Hellwaker.",st:[4,6,16,50,53115],f:[['zJzTn2l-Kl4','s','THE LORE DROP WE NEVER SAW COMING','25 Oct',9712],['93oG1D_JSQw','v','MY GACHA LUCK HAS RETURNED ?? GACHA GOD','9 Oct',2588],['AT7eHYhTaek','b','PHANTOM BLADE ZERO: Hellwaker zero-death Part 3','30 Oct',2315]]},
+{m:'Nov',p:'v3.8 · Lily',h:'8,000 and GTA 6 day one',mi:'Milestone: 8K subscribers during the v3.8 watchparty, 6 November',s:"8K arrives on 6 November, just a month after 5K. He pulls Lily, then tells everyone not to before watching his guide. On 18 November GTA 6 launches and ENMU CHAN turns into a 14-day marathon. Main-channel Shorts peak too: 10 this month, the most of the year.",st:[6,10,10,36,35829],f:[['reSweHsDxz4','b','GTA 6 IS HERE !! LAUNCH STREAM','18 Nov',488],['3u4EKSIASyY','l','v3.8 DEV LIVESTREAM WATCHPARTY: 8K SUBS','6 Nov',1608],['w3IRPCeU79k','v','WuWa 3.8 Pull or Skip Guide','10 Nov',2273]]},
+{m:'Dec',p:'v3.8 Phase 2 → 4.0',h:'9,490 and counting',s:"Four days in, the main channel sits at 9.49K. Zenless Zone Zero's Sunbringer update, the second phase of 3.8, and a stream title announcing Kuro's next game. ENMU CHAN is on Day 14 of GTA 6. The 10K line is in sight.",st:[0,1,2,4,2516],f:[['iZMUjB-qCC8','l','2nd PHASE IS HERE: Kuro new game announced','3 Dec',1146],['rF2fl5yj9s8','s','GTA 6 HI KHELUNGA BAS','1 Dec',742],['UOHaoP3Dg3Y','b','GTA 6 AT 60 FPS: Day 14','3 Dec',147]]}];
+const TL={s:'SHORT',l:'LIVE',v:'VIDEO',b:'ENMU'};
+const card=([id,t,ti,d,v])=>`<a class="card" href="${yt(id)}" target="_blank" rel="noopener"><span class="th ${t}" style="${IMG[id]?`background-image:url(${IMG[id]})`:''}">${IMG[id]?'':TL[t]}</span><span><span class="t">${esc(ti)}</span><br><span class="m">${d} · ${fmt(v)} views</span></span></a>`;
+$('#months').innerHTML=M.map((o,i)=>`<article class="mo" id="m${i}"><div class="mn"><div class="big">${String(i+1).padStart(2,'0')}</div><div class="lbl">${o.m} 2026</div><span class="patch">${esc(o.p)}</span></div><div><h3 class="rv">${esc(o.h)}</h3><p class="rv">${esc(o.s)}</p>${o.mi?`<div class="mile rv">${esc(o.mi)}</div>`:''}<div class="stats rv"><span><b>${o.st[0]}</b> videos</span><span><b>${o.st[1]}</b> Shorts</span><span><b>${o.st[2]}</b> streams</span><span><b>${o.st[3]}</b> hrs live</span><span><b>${fmt(o.st[4])}</b> views on month's uploads</span></div><div class="feat rv">${o.f.map(card).join('')}</div></div></article>`).join('');
+$('#dots').innerHTML=['start','numbers','growth',...M.map((_,i)=>'m'+i),'birth','games','hall','wall','future'].map(id=>`<a href="#${id}" data-id="${id}" aria-label="${id}"></a>`).join('');
+
+/* birth hours */
+const BH=[['Jun',36],['Jul',71],['Aug',71],['Sep',94],['Oct',106],['Nov',166],['Dec',2]];
+$('#hrs').insertAdjacentHTML('beforeend',BH.map(([m,h])=>`<div class="hr rv"><span>${m}</span><span class="tr"><i data-w="${h/166*100}"></i></span><span class="v">${h} h</span></div>`).join(''));
+
+/* games */
+const GA=[['Wuthering Waves',469],['Neverness to Everness',85],['Arknights: Endfield',66],['Dark Souls',39],['Other games',39],['Resident Evil 9',20],['007 First Light',16],['Elden Ring',8]];
+const GB=[['Phantom Blade Zero',104],['GTA 6 and GTA Online',102],['Elden Ring',71],['Witcher 3',51],['Other games',42],['Nine Sols',40],['Onimusha',31],['Dark Souls 2',31],['Palworld',29],['Horror nights',20]];
+const gr=(L,c)=>L.map(([g,h])=>`<div class="gr rv"><span>${g}</span><span class="tr"><i data-w="${h/L[0][1]*100}" style="background:${c}"></i></span><span class="v">${h} h</span></div>`).join('');
+$('#gA').insertAdjacentHTML('beforeend',gr(GA,'var(--aq)'));$('#gB').insertAdjacentHTML('beforeend',gr(GB,'var(--li)'));
+
+/* hall of fame */
+const HF=[['Long videos',[['ynZtqFVU0C0','Hiyuki S0 vs S6 Damage Test','2 May',6225],['4jfRBV6RkAE','v3.7 Total Pull Count in 5 Minutes','24 Sep',5669],['DFYQ_LeTd2Q','Wuthering Waves 3.7 Update Explained','20 Sep',4382],['9hv_qS76M_A','Over 100 Pulls in 3.4?!','30 May',3741],['zjZD1UGIhao','v3.7 Pull Guide: don’t waste astrites','27 Sep',2728]]],
+['Shorts',[['seocImA5J3A','Aemeath & Luuk aura farmed in this one','23 Jan',9932],['zJzTn2l-Kl4','The lore drop we never saw coming','25 Oct',9712],['WEPO-ND0QF0','Hiyuki saved WuWa v3.2','13 Mar',8793],['b5p8WR80V_4','I would let the world burn','8 Feb',5494],['ujspqPwvHFw','Denia is cooked fr','11 Apr',4568]]],
+['Streams',[['G2vYSv7Sei8','Streaming until Hsin is here','29 Sep',4951],['qIXiGzjFtt4','Hsin is here: pull and test','29 Sep',3931],['iiOJAPAzgjA','Hsin gameplay hopium stream','3 Sep',3648],['aVpNQgco1Gs','Jingran is here: pull and test','9 Sep',3351],['7z6HIsWm9CY','Build Hsin, then her story','30 Sep',2885]]]];
+$('#hof').innerHTML=HF.map(([h,L])=>`<div class="rv"><h3>${h}</h3>${L.map(([id,t,d,v],i)=>`<a class="rk" href="${yt(id)}" target="_blank" rel="noopener"><span class="n">${i+1}</span><span><span class="rt">${esc(t)}</span><br><span class="rm">${d} · ${fmt(v)} views</span><span class="tr" style="display:block"><i data-w="${v/L[0][3]*100}"></i></span></span></a>`).join('')}</div>`).join('');
+
+/* wall */
+const parse=(s,ch)=>s.split(';').map(r=>{const[id,t,d,v]=r.split(',');return{id,t:ch=='b'?'b':t,k:t,d,v:+v,ch}});
+const W=[...parse(window.WALL_A||'','a'),...parse(window.WALL_B||'','b')].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const TN={l:'Stream',v:'Video',s:'Short'};
+$('#wl').innerHTML=W.map((o,i)=>`<a class="${o.t}" href="${yt(o.id)}" target="_blank" rel="noopener" style="transition-delay:${Math.min(i*4,1600)}ms;--b:${(.55+Math.min(1,Math.log10(o.v+10)/4)*.75).toFixed(2)}" data-i="${i}" aria-label="${o.ch=='b'?'ENMU CHAN ':''}${TN[o.k]} ${+o.d.slice(2)} ${MON[+o.d.slice(0,2)-1]}"></a>`).join('');
+const tip=$('#tip');
+$('#wl').addEventListener('mousemove',e=>{const a=e.target.closest('a');if(!a){tip.style.opacity=0;return}const o=W[a.dataset.i];tip.textContent=`${o.ch=='b'?'ENMU CHAN · ':''}${TN[o.k]} · ${+o.d.slice(2)} ${MON[+o.d.slice(0,2)-1]} · ${fmt(o.v)} views`;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+16)+'px'});
+$('#wl').addEventListener('mouseleave',()=>tip.style.opacity=0);
+$('#ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#ctrl button').forEach(x=>x.classList.toggle('on',x==b));const f=b.dataset.f;$$('#wl a').forEach((a,i)=>{const o=W[i];a.classList.toggle('off',!(f=='all'||(f=='b'?o.ch=='b':o.ch=='a'&&o.k==f)))})});
+
+/* future cards */
+const FC=[['Current pace','~30K','by end of 2027','About 53 new subscribers a day, the rate since 8K. Needs another Hsin-sized patch every few months.','var(--co)'],['Steady pace','~23K','by end of 2027','About 35 a day: autumn’s rush cools but the guide schedule holds.','var(--li)'],['Slow pace','~17K','by end of 2027','About 20 a day, still faster than the first half of 2026.','var(--dim)']];
+const fh=FC.map(([a,b,c,d,col])=>`<div class="fcard"><span class="k">${a}</span><b style="color:${col}">${b}</b><span class="k">${c}</span><p style="margin:10px 0 0">${d}</p></div>`).join('');
+$('#dk').innerHTML=fh;$('#lt').innerHTML=fh;
+reveal($('#spot'),'--x2','--y2','--r2',innerWidth<600?150:220);
+
+/* subscriber chart */
+const s=$('#sub');const T=d=>new Date(d+'T00:00:00').getTime();
+const X0=T('2026-03-01'),X1=T('2027-12-31');
+const act=[['2026-04-19',3000,'3K'],['2026-09-15',4000,'4K'],['2026-10-05',5000,'5K'],['2026-11-06',8000,'8K'],['2026-12-04',9490,'9.49K']];
+const proj=[[53,'var(--co)','~30K'],[35,'var(--li)','~23K'],[20,'var(--dim)','~17K']];
+let drawn=false;
+function draw(){const W=s.clientWidth,H=s.clientHeight,pl=W<520?34:48,pr=W<520?44:64,pt=20,pb=34;
+ const x=t=>pl+(t-X0)/(X1-X0)*(W-pl-pr),y=v=>pt+(1-v/32000)*(H-pt-pb);
+ let g='';for(const v of [0,10000,20000,30000]){g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#17363f"/><text x="${pl-8}" y="${y(v)+4}" fill="#8fb3b0" font-size="12" text-anchor="end">${v/1000}K</text>`}
+ for(const [d,l] of [['2026-03-01',W<520?'Mar':'Mar 2026'],['2026-07-01','Jul'],['2026-12-01','Dec'],['2027-06-01',W<520?'Jun':'Jun 2027'],['2027-12-01','Dec']]){g+=`<text x="${x(T(d))}" y="${H-10}" fill="#8fb3b0" font-size="12" text-anchor="middle">${l}</text>`}
+ const tx=x(T('2026-12-04'));g+=`<line x1="${tx}" x2="${tx}" y1="${pt}" y2="${H-pb}" stroke="#ff5a64" stroke-dasharray="3 4" opacity=".6"/><text x="${tx+6}" y="${pt+10}" fill="#ff5a64" font-size="12">today</text>`;
+ const pa='M'+act.map(([d,v])=>`${x(T(d))},${y(v)}`).join('L');
+ let pr2='';const e0=T('2026-12-04');for(const [r,c,l] of proj){const e=T('2027-12-31'),v=9490+r*(e-e0)/864e5;pr2+=`<path class="pj" d="M${x(e0)},${y(9490)}L${x(e)},${y(v)}" stroke="${c}" stroke-width="2" stroke-dasharray="6 6" fill="none"/><text x="${x(e)+6}" y="${y(v)+4}" fill="${c}" font-size="12">${l}</text>`}
+ const pts=act.map(([d,v,l],i)=>`<circle cx="${x(T(d))}" cy="${y(v)}" r="5" fill="#05141a" stroke="#39e1cf" stroke-width="2"/>${W<520&&i>1&&i<4?'':`<text x="${x(T(d))-6}" y="${y(v)-12}" fill="#e9f7f5" font-size="12" text-anchor="end" font-weight="700">${l}</text>`}`).join('');
+ s.innerHTML=g+`<path id="pa" d="${pa}" stroke="#39e1cf" stroke-width="3" fill="none" stroke-linecap="round"/>`+pr2+pts;
+ const p=$('#pa'),L=p.getTotalLength();if(!drawn&&!RM){p.style.strokeDasharray=L;p.style.strokeDashoffset=L;$$('.pj').forEach(q=>q.style.opacity=0)}}
+const ro=new ResizeObserver(draw);ro.observe(s);
+function playChart(){if(drawn)return;drawn=true;const p=$('#pa');if(!p)return;p.style.transition='stroke-dashoffset 2.2s cubic-bezier(.4,0,.2,1)';p.style.strokeDashoffset=0;setTimeout(()=>$$('.pj').forEach(q=>{q.style.transition='opacity 1s';q.style.opacity=1}),2000)}
+
+/* observers */
+const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const t=e.target;t.classList.add('in');
+ t.querySelectorAll?.('[data-w]').forEach(i=>i.style.width=i.dataset.w+'%');
+ if(t.id=='cell')$('#birth').classList.add('go');if(t.id=='wl'){t.classList.add('go');setTimeout(()=>t.classList.add('done'),2200)}if(t.closest('#growth'))playChart();
+ io.unobserve(t)}},{threshold:.2});
+$$('.rv,.mo,#cell,#wl').forEach(el=>io.observe(el));
+$$('.num b,.bnums b').forEach(b=>{const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){count(b);o.disconnect()}},{threshold:.5});o.observe(b)});
+
+/* scroll: progress, spine, dots */
+const bar=$('#bar'),spine=$('#spine'),jr=$('#jr'),dots=$$('#dots a');
+const secs=dots.map(a=>document.getElementById(a.dataset.id));
+function onS(){const h=document.documentElement,sc=h.scrollTop/(h.scrollHeight-innerHeight);bar.style.transform=`scaleX(${sc})`;
+ const b=jr.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight*.5-b.top)/b.height));spine.style.setProperty('--p',(p*100)+'%');
+ let k=0;secs.forEach((el,i)=>{if(el&&el.getBoundingClientRect().top<innerHeight*.5)k=i});dots.forEach((d,i)=>d.classList.toggle('on',i==k))}
+addEventListener('scroll',onS,{passive:true});onS();
+}
+</script>
+</body>
+</html>
