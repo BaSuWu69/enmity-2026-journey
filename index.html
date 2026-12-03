@@ -54,6 +54,7 @@ nav.chap a.on{background:var(--aq);box-shadow:0 0 10px var(--aq);transform:scale
 .lay{display:flex;flex-direction:column;align-items:center;gap:14px}.lay>*{flex:none}
 .name{font-family:"Chakra Petch";font-weight:700;font-size:clamp(64px,15vw,210px);letter-spacing:-.02em;line-height:.9}
 .base .name{color:transparent;-webkit-text-stroke:1.5px rgba(57,225,207,.45)}
+.base{-webkit-mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,40%),transparent 55%,#000 100%);mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,40%),transparent 55%,#000 100%)}
 .top{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,40%),#000 60%,transparent 100%);mask-image:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,40%),#000 60%,transparent 100%)}
 .top .name{background:linear-gradient(100deg,var(--aq),#fff 45%,var(--li) 70%,var(--co));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(57,225,207,.5))}
 .yr{font-family:"Chakra Petch";font-size:clamp(14px,3vw,30px);color:var(--dim);letter-spacing:.06em;white-space:nowrap}
@@ -79,7 +80,7 @@ nav.chap a.on{background:var(--aq);box-shadow:0 0 10px var(--aq);transform:scale
       <p class="secret">Move your cursor over the name to resonate.</p>
     </div>
     <div class="lay top" aria-hidden="true">
-      <div style="width:88px;height:88px"></div>
+      <img class="av" id="avT" alt="">
       <div class="yr">Under 3K to 9,490 · one wild year</div>
       <div class="name">ENMITYxD</div>
       <div class="yr">LAHAI-ROI → v4.0 · + A SECOND CHANNEL</div>
@@ -331,7 +332,7 @@ const IMG=window.IMG||{};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const yt=id=>'https://www.youtube.com/watch?v='+id;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-['av1','av1b'].forEach(i=>{if(IMG.av1)$('#'+i).src=IMG.av1});if(IMG.av2)$('#av2').src=IMG.av2;
+['av1','av1b','avT'].forEach(i=>{if(IMG.av1)$('#'+i).src=IMG.av1});if(IMG.av2)$('#av2').src=IMG.av2;
 
 /* hero letters */
 $$('.name').forEach(nm=>{nm.innerHTML=[...nm.textContent].map((c,i)=>`<span class="ch" style="animation-delay:${.08*i}s">${esc(c)}</span>`).join('')});
